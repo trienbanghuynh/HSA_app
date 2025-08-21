@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Deposit History - HSA Web Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-plus-circle"></i> Deposit History
+            </h2>
+            <a href="{{ url_for('deposit') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> New Deposit
+            </a>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Deposits</h5>
+                        <h3 class="text-primary">{{ deposits|length }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">2025 Contributions</h5>
+                        <h3 class="text-success">${{ "%.2f"|format(hsa_account.current_year_contributions) }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Remaining Limit</h5>
+                        <h3 class="text-warning">${{ "%.2f"|format(hsa_account.annual_contribution_limit -
+                            hsa_account.current_year_contributions) }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Current Balance</h5>
+                        <h3 class="text-info">${{ "%.2f"|format(hsa_account.balance) }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contribution Progress -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line"></i> 2025 Contribution Progress
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="progress" style="height: 30px;">
+                            <div class="progress-bar bg-success" role="progressbar"
+                                style="width: {{ (hsa_account.current_year_contributions / hsa_account.annual_contribution_limit * 100) | round(1) }}%"
+                                aria-valuenow="{{ hsa_account.current_year_contributions }}" aria-valuemin="0"
+                                aria-valuemax="{{ hsa_account.annual_contribution_limit }}">
+                                {{ (hsa_account.current_year_contributions / hsa_account.annual_contribution_limit *
+                                100) | round(1) }}%
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <strong>${{ "%.2f"|format(hsa_account.current_year_contributions) }}</strong> of
+                        <strong>${{ "%.2f"|format(hsa_account.annual_contribution_limit) }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deposits Table -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-history"></i> All Deposits
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if deposits %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Deposit Method</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for deposit in deposits %}
+                            <tr>
+                                <td>{{ deposit.deposit_date.strftime('%m/%d/%Y<br>%I:%M %p')|safe }}</td>
+                                <td>
+                                    <strong>{{ deposit.description }}</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ deposit.deposit_method|replace('_', ' ')|title
+                                        }}</span>
+                                </td>
+                                <td class="text-end">
+                                    <strong class="text-success">+${{ "%.2f"|format(deposit.amount) }}</strong>
+                                </td>
+                                <td>
+                                    {% if deposit.status == 'completed' %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check"></i> Completed
+                                    </span>
+                                    {% elif deposit.status == 'pending' %}
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-clock"></i> Pending
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-times"></i> Failed
+                                    </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-dark">
+                                <td colspan="3"><strong>Total Deposits:</strong></td>
+                                <td class="text-end">
+                                    <strong class="text-success">
+                                        +${{ "%.2f"|format(deposits|sum(attribute='amount')) }}
+                                    </strong>
+                                </td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-plus-circle fa-4x text-muted mb-3"></i>
+                    <h4>No Deposits Yet</h4>
+                    <p class="text-muted">You haven't made any deposits to your HSA account.</p>
+                    <a href="{{ url_for('deposit') }}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Make Your First Deposit
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- HSA Rules -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> HSA Contribution Rules
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>2025 Contribution Limits</h6>
+                        <ul>
+                            <li>Individual coverage: $5,000</li>
+                            <li>Family coverage: $8,300</li>
+                            <li>Catch-up contribution (55+): Additional $1,000</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Key Benefits</h6>
+                        <ul>
+                            <li>Tax-deductible contributions</li>
+                            <li>Tax-free growth</li>
+                            <li>Tax-free withdrawals for qualified expenses</li>
+                            <li>Funds roll over year to year</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

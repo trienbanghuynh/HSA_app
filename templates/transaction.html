@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Make Transaction - HSA Web Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        {% if not active_card %}
+        <!-- No Card Message -->
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="fas fa-credit-card fa-4x text-muted mb-3"></i>
+                <h4>No Active Card Found</h4>
+                <p class="text-muted">You need to issue an HSA card before making transactions.</p>
+                <a href="{{ url_for('issue_card') }}" class="btn btn-primary">
+                    <i class="fas fa-credit-card"></i> Issue HSA Card
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <!-- Transaction Form -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-shopping-cart"></i> Make a Purchase
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Account Info -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h5>Available Balance</h5>
+                            <h3 class="text-primary">${{ "%.2f"|format(hsa_account.balance) }}</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h5>Card Number</h5>
+                            <p class="mb-0">{{ active_card.card_number }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" id="transactionForm">
+                    <div class="mb-3">
+                        <label for="merchant_name" class="form-label">Merchant Name</label>
+                        <input type="text" class="form-control" id="merchant_name" name="merchant_name"
+                            placeholder="e.g., CVS Pharmacy, Dr. Smith's Office" required>
+                        <div class="form-text">Enter the name of the medical provider or pharmacy</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="merchant_category" class="form-label">Merchant Category</label>
+                        <select class="form-control" id="merchant_category" name="merchant_category" required>
+                            <option value="">Select a category...</option>
+                            <option value="pharmacy">Pharmacy</option>
+                            <option value="hospital">Hospital/Medical Center</option>
+                            <option value="doctor">Doctor/Physician</option>
+                            <option value="dental">Dental Care</option>
+                            <option value="vision">Vision/Eye Care</option>
+                            <option value="medical_equipment">Medical Equipment/Supplies</option>
+                            <option value="mental_health">Mental Health Services</option>
+                            <option value="alternative_medicine">Alternative Medicine</option>
+                            <option value="other">Other Medical Expense</option>
+                            <option value="grocery">Grocery Store (For Testing - Will be Declined)</option>
+                            <option value="gas_station">Gas Station (For Testing - Will be Declined)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">Purchase Amount</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="amount" name="amount" step="0.01" min="0.01"
+                                max="{{ hsa_account.balance }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description (Optional)</label>
+                        <input type="text" class="form-control" id="description" name="description"
+                            placeholder="e.g., Prescription medication, Annual physical exam">
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Qualified Medical Expenses Include:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Doctor visits and consultations</li>
+                            <li>Prescription medications</li>
+                            <li>Medical equipment and supplies</li>
+                            <li>Dental and vision care</li>
+                            <li>Mental health services</li>
+                            <li>Hospital and clinic services</li>
+                        </ul>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Notice:</strong> Transactions for non-qualified expenses will be automatically declined.
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-credit-card"></i> Process Transaction
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Example Transactions for Testing -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-flask"></i> Test Transactions
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>Try these example transactions to test the validation system:</p>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-success">✅ Should be Approved:</h6>
+                        <ul class="small">
+                            <li>CVS Pharmacy - $25.00</li>
+                            <li>Dr. Johnson's Office - $150.00</li>
+                            <li>Memorial Hospital - $500.00</li>
+                            <li>Vision Center - $200.00</li>
+                            <li>Dental Associates - $180.00</li>
+                        </ul>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6 class="text-danger">❌ Should be Declined:</h6>
+                        <ul class="small">
+                            <li>Walmart - $50.00 (Grocery)</li>
+                            <li>Shell Gas Station - $35.00</li>
+                            <li>Best Buy - $200.00 (Electronics)</li>
+                            <li>McDonald's - $12.00 (Food)</li>
+                            <li>Target - $75.00 (General Retail)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="text-center mt-3">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

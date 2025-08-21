@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Deposit Funds - HSA Web Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus-circle"></i> Deposit Funds to Your HSA
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Account Information -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h5>Current Balance</h5>
+                            <h3 class="text-primary">${{ "%.2f"|format(hsa_account.balance) }}</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h5>2023 Contributions</h5>
+                            <h3 class="text-success">${{ "%.2f"|format(hsa_account.current_year_contributions) }}</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h5>Remaining Limit</h5>
+                            <h3 class="text-warning">${{ "%.2f"|format(hsa_account.annual_contribution_limit -
+                                hsa_account.current_year_contributions) }}</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deposit Form -->
+                <form method="POST" id="depositForm">
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">Deposit Amount</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="amount" name="amount" step="0.01" min="0.01"
+                                max="{{ hsa_account.annual_contribution_limit - hsa_account.current_year_contributions }}"
+                                required>
+                        </div>
+                        <div class="form-text">
+                            Maximum contribution: ${{ "%.2f"|format(hsa_account.annual_contribution_limit -
+                            hsa_account.current_year_contributions) }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description (Optional)</label>
+                        <input type="text" class="form-control" id="description" name="description"
+                            placeholder="e.g., Monthly HSA contribution" value="HSA Contribution">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="deposit_method" class="form-label">Deposit Method</label>
+                        <select class="form-control" id="deposit_method" name="deposit_method">
+                            <option value="bank_transfer">Bank Transfer</option>
+                            <option value="payroll_deduction">Payroll Deduction</option>
+                            <option value="check">Check</option>
+                            <option value="wire_transfer">Wire Transfer</option>
+                        </select>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>HSA Contribution Rules:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>2025 individual contribution limit: $5,000</li>
+                            <li>Contributions are tax-deductible</li>
+                            <li>Funds roll over year to year</li>
+                            <li>Can only be used for qualified medical expenses</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-plus-circle"></i> Deposit Funds
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="text-center mt-3">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

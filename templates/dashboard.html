@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - HSA Web Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>
+            <i class="fas fa-tachometer-alt"></i>
+            Welcome back, {{ user.first_name }}!
+        </h2>
+        <p class="text-muted">Manage your Health Savings Account</p>
+    </div>
+</div>
+
+<!-- Account Overview -->
+<div class="row mb-4">
+    <div class="col-lg-4 mb-3">
+        <div class="card balance-card">
+            <div class="card-body text-center">
+                <h5 class="card-title">
+                    <i class="fas fa-wallet"></i> Current Balance
+                </h5>
+                <h2 class="mb-0">${{ "%.2f"|format(hsa_account.balance) }}</h2>
+                <small class="opacity-75">Available for qualified expenses</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">
+                    <i class="fas fa-chart-line"></i> Annual Contributions
+                </h5>
+                <h3 class="text-success">${{ "%.2f"|format(hsa_account.current_year_contributions) }}</h3>
+                <small class="text-muted">
+                    of ${{ "%.2f"|format(hsa_account.annual_contribution_limit) }} limit
+                </small>
+                <div class="progress mt-2">
+                    <div class="progress-bar" role="progressbar"
+                        style="width: {{ (hsa_account.current_year_contributions / hsa_account.annual_contribution_limit * 100) | round(1) }}%">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">
+                    <i class="fas fa-calendar"></i> Account Info
+                </h5>
+                <p class="mb-1"><strong>Account #:</strong> {{ hsa_account.account_number }}</p>
+                <p class="mb-1"><small class="text-muted">Opened: {{ hsa_account.created_at.strftime('%B %d, %Y')
+                        }}</small></p>
+                {% if active_card %}
+                <span class="badge bg-success">
+                    <i class="fas fa-credit-card"></i> Card Active
+                </span>
+                {% else %}
+                <span class="badge bg-warning">
+                    <i class="fas fa-credit-card"></i> No Card
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt"></i> Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <a href="{{ url_for('deposit') }}"
+                            class="btn btn-outline-success w-100 h-100 d-flex flex-column justify-content-center">
+                            <i class="fas fa-plus-circle fa-2x mb-2"></i>
+                            <span>Deposit Funds</span>
+                        </a>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        {% if active_card %}
+                        <a href="{{ url_for('transaction') }}"
+                            class="btn btn-outline-primary w-100 h-100 d-flex flex-column justify-content-center">
+                            <i class="fas fa-shopping-cart fa-2x mb-2"></i>
+                            <span>Make Purchase</span>
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('issue_card') }}"
+                            class="btn btn-outline-info w-100 h-100 d-flex flex-column justify-content-center">
+                            <i class="fas fa-credit-card fa-2x mb-2"></i>
+                            <span>Issue Card</span>
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <a href="{{ url_for('transactions') }}"
+                            class="btn btn-outline-dark w-100 h-100 d-flex flex-column justify-content-center">
+                            <i class="fas fa-list fa-2x mb-2"></i>
+                            <span>View Transactions</span>
+                        </a>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <a href="{{ url_for('deposits') }}"
+                            class="btn btn-outline-secondary w-100 h-100 d-flex flex-column justify-content-center">
+                            <i class="fas fa-history fa-2x mb-2"></i>
+                            <span>View Deposits</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- HSA Card Display -->
+{% if active_card %}
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-credit-card"></i> Your HSA Card
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="hsa-card">
+                    <div class="row">
+                        <div class="col-12">
+                            <h6 class="mb-3">HSA DEBIT CARD</h6>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card-number mb-3">{{ active_card.card_number }}</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <small>VALID THRU</small><br>
+                            <strong>{{ "%02d"|format(active_card.expiry_month) }}/{{ active_card.expiry_year }}</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            <small>CVV</small><br>
+                            <strong>{{ active_card.cvv }}</strong>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <strong>{{ user.first_name|upper }} {{ user.last_name|upper }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Card Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Status:</strong>
+                    {% if active_card.is_expired() %}
+                    <span class="badge bg-danger">Expired</span>
+                    {% else %}
+                    <span class="badge bg-success">Active</span>
+                    {% endif %}
+                </p>
+                <p><strong>Issued:</strong> {{ active_card.created_at.strftime('%B %d, %Y') }}</p>
+                <p><strong>Linked Account:</strong> {{ hsa_account.account_number }}</p>
+                <div class="alert alert-info">
+                    <i class="fas fa-shield-alt"></i>
+                    <strong>Security:</strong> This card can only be used for IRS-qualified medical expenses.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock"></i> Recent Transactions
+                </h5>
+                <a href="{{ url_for('transactions') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_transactions %}
+                {% for transaction in recent_transactions %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <strong>{{ transaction.merchant_name }}</strong><br>
+                        <small class="text-muted">{{ transaction.transaction_date.strftime('%m/%d/%Y %I:%M %p')
+                            }}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="fw-bold">${{ "%.2f"|format(transaction.amount) }}</span><br>
+                        <span class="status-{{ transaction.status }}">{{ transaction.status|title }}</span>
+                    </div>
+                </div>
+                {% if not loop.last %}
+                <hr>{% endif %}
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center">No transactions yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-plus-circle"></i> Recent Deposits
+                </h5>
+                <a href="{{ url_for('deposits') }}" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_deposits %}
+                {% for deposit in recent_deposits %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <strong>{{ deposit.description }}</strong><br>
+                        <small class="text-muted">{{ deposit.deposit_date.strftime('%m/%d/%Y %I:%M %p') }}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="fw-bold text-success">+${{ "%.2f"|format(deposit.amount) }}</span><br>
+                        <span class="badge bg-success">{{ deposit.status|title }}</span>
+                    </div>
+                </div>
+                {% if not loop.last %}
+                <hr>{% endif %}
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center">No deposits yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+.navbar-brand {
+    font-weight: bold;
+    color: #2c5aa0 !important;
+}
+
+.btn-primary {
+    background-color: #2c5aa0;
+    border-color: #2c5aa0;
+}
+
+.btn-primary:hover {
+    background-color: #1e3d73;
+    border-color: #1e3d73;
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    font-weight: 600;
+}
+
+.balance-card {
+    background: linear-gradient(135deg, #2c5aa0 0%, #3d6bb0 100%);
+    color: white;
+}
+
+.status-approved {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.status-declined {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.status-pending {
+    color: #ffc107;
+    font-weight: bold;
+}
+
+.hsa-card {
+    background: linear-gradient(135deg, #2c5aa0 0%, #3d6bb0 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hsa-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 200%;
+    background: rgba(255, 255, 255, 0.1);
+    transform: rotate(45deg);
+}
+
+.card-number {
+    font-family: 'Courier New', monospace;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+}
+
+.footer {
+    margin-top: 50px;
+    padding: 20px 0;
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+}
